@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    设备属性历史 PostgreSQL 存储（窄表 iot_device_property，建表见 sql/postgresql/iot/20260928_init_iot_timeseries.sql）
+    一行一个属性值，value 为 JSON 序列化后的文本。
+-->
+<mapper namespace="com.mlr.module.iot.dal.timeseries.postgresql.mapper.IotDevicePropertyPgMapper">
+
+    <insert id="insertBatch">
+        INSERT INTO iot_device_property (device_id, product_id, tenant_id, identifier, ts, report_time, value)
+        VALUES
+        <foreach collection="values" index="identifier" item="value" separator=",">
+            (#{deviceId}, #{productId}, COALESCE(#{tenantId,jdbcType=BIGINT}::bigint, 0), #{identifier},
+             TIMESTAMPTZ 'epoch' + #{ts,jdbcType=BIGINT}::bigint * INTERVAL '1 millisecond',
+             TIMESTAMPTZ 'epoch' + #{reportTime,jdbcType=BIGINT}::bigint * INTERVAL '1 millisecond',
+             #{value,jdbcType=VARCHAR})
+        </foreach>
+        ON CONFLICT (device_id, identifier, ts) DO UPDATE
+            SET product_id = EXCLUDED.product_id,
+                tenant_id = EXCLUDED.tenant_id,
+                report_time = EXCLUDED.report_time,
+                value = EXCLUDED.value
+    </insert>
+
+    <select id="selectListByHistory"
+            resultType="com.mlr.module.iot.controller.admin.device.vo.property.IotDevicePropertyRespVO">
+        SELECT value, (EXTRACT(EPOCH FROM ts) * 1000)::bigint AS update_time
+        FROM iot_device_property
+        WHERE device_id = #{reqVO.deviceId}
+          AND identifier = #{reqVO.identifier}
+          AND value IS NOT NULL
+        <if test="startTime != null">
+            AND ts >= TIMESTAMPTZ 'epoch' + #{startTime}::bigint * INTERVAL '1 millisecond'
+        </if>
+        <if test="endTime != null">
+            AND ts &lt;= TIMESTAMPTZ 'epoch' + #{endTime}::bigint * INTERVAL '1 millisecond'
+        </if>
+        ORDER BY ts DESC
+    </select>
+
+</mapper>

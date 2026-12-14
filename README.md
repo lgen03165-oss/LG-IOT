@@ -17,7 +17,7 @@ Maven groupId 为 `com.mlr`，Java 根包为 `com.mlr.module.iot`。管理接口
 
 构建使用 JDK 25 和 Maven 3.9。服务端依赖 V3 构件 `cn.nqkj.mlr:mlr-runtime:0.1.0`，在构建机的 Maven 仓库准备该版本。源工程位于 V3 的 `platform/mlr-runtime`。
 
-从本仓库的 `mlr-backend` 目录构建。
+本项目作为 MLR 后端模块发布。构建需要 MLR 后端父工程及其共享模块，并将 V3 构件 `cn.nqkj.mlr:mlr-runtime:0.1.0` 安装到 Maven 仓库；模块源码可独立阅读与复用。
 
 ```powershell
 mvn -B -pl 'mlr-module-iot/mlr-module-iot-server,mlr-module-iot/mlr-module-iot-gateway' -am clean package
@@ -28,7 +28,7 @@ mvn -B -pl 'mlr-module-iot/mlr-module-iot-server,mlr-module-iot/mlr-module-iot-g
 ## 运行前配置
 
 - SIP、ZLM 和视频行为按 WVP 的 `sip`、`media`、`user-settings` 三段维护在网关资源目录的 `application-sip.yaml`。从仓库根目录启动，业务服务和协议网关均读取该文件。文件包含实际口令，由 Git 忽略，也不打入 JAR。
-- 两个模块各自的 `application.yaml` 提供业务 HTTP、数据库、Redis、设备协议等基础配置。部署环境的覆盖项可以与 SIP 和视频配置一起写入同名 `application-sip.yaml`。202 的两个容器只读挂载同一份运行文件，见 [202 部署说明](../deploy/202/README.md#iot-独立配置)。
+- 两个模块各自的 `application.yaml` 提供业务 HTTP、数据库、Redis、设备协议等基础配置。部署环境的覆盖项可以与 SIP 和视频配置一起写入同名 `application-sip.yaml`。202 的两个容器只读挂载同一份运行文件，见 [202 部署说明](部署环境说明)。
 - `sip.id` 和 `media.id` 分别启用国标监听和媒体节点。有公共 SIP 口令时允许通过摘要认证的未建档设备注册。服务端按 `media.id` 同步 ZLM 档案并保留已有节点编号。
 - `media.api-ip:api-port` 用于内部调用 ZLM，`media.ip:http-port` 用于播放。`media.hook-ip` 应指向 ZLM 能访问的 IoT 主机，回调端口沿用服务端发布的 HTTP 端口。RTP 端口范围仍由 ZLM 分配。
 
@@ -52,7 +52,7 @@ mvn -B -pl 'mlr-module-iot/mlr-module-iot-server,mlr-module-iot/mlr-module-iot-g
 
 ## 平台设备监管通知
 
-升级存量库时，使用 IoT 迁移账号在业务 schema 内按顺序执行 `sql/postgresql/20261203_monitor_notice_config.sql` 和 `sql/postgresql/20261203_monitor_notice_events.sql`，再发布 System 和 IoT。两服务在环境中共用 `MLR_IOT_MONITOR_NOTICE_TOKEN`。企业 App 推送复用 System 的业务推送配置，短信需在 System 的短信模板中为 `iot_monitor_notice` 配置已审核的供应商模板及启用通道。管理入口与字段见 [监管通知契约](../../contracts/iot/monitor-notice.md)。
+升级存量库时，使用 IoT 迁移账号在业务 schema 内按顺序执行 `sql/postgresql/20261203_monitor_notice_config.sql` 和 `sql/postgresql/20261203_monitor_notice_events.sql`，再发布 System 和 IoT。两服务在环境中共用 `MLR_IOT_MONITOR_NOTICE_TOKEN`。企业 App 推送复用 System 的业务推送配置，短信需在 System 的短信模板中为 `iot_monitor_notice` 配置已审核的供应商模板及启用通道。管理入口与字段见 [监管通知契约](平台设备监管通知契约)。
 
 ## 业务边界
 

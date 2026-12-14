@@ -1,0 +1,36 @@
+-- 在导入版 IoT 建表完成后执行。新增列保留存量记录，部门归属由业务写入时确定。
+-- 共享设施和未核实的历史数据保留空归属。Quartz 的调度元数据不属于业务表。
+ALTER TABLE iot_alert_config ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_alert_record ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_data_rule ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_data_sink ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device_group ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device_message ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device_modbus_config ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device_modbus_point ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_device_property ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_ota_firmware ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_ota_task ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_ota_task_record ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_product ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_product_category ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_scene_rule ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_thing_model ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_alarm ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_channel ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_device ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_legacy_map ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_media_server ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_mobile_position ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_organization ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_platform ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_platform_channel ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_platform_organization ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_record ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_record_plan ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_record_plan_slot ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_record_task ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_record_task_file ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_stream_proxy ADD COLUMN IF NOT EXISTS dept_id bigint;
+ALTER TABLE iot_video_stream_push ADD COLUMN IF NOT EXISTS dept_id bigint;

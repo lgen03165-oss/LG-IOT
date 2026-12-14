@@ -1,0 +1,73 @@
+# IoT 协议网关。设备协议在此定义，视频配置由共用的 application-sip.yaml 提供。
+spring:
+  config:
+    # 从仓库根目录启动时，两端读取这份本地文件。容器直接加载挂载的同名文件。
+    import: optional:file:./mlr-backend/mlr-module-iot/mlr-module-iot-gateway/src/main/resources/application-sip.yaml
+  application:
+    name: iot-gateway
+  main:
+    # 设备 HTTP 由下方 http 协议实例监听。
+    web-application-type: none
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 56379
+      # 认证配置与服务端一致。
+      # password: "本地 Redis 的口令"
+mlr:
+  deployment:
+    # 202 端口发布使用此宿主机地址。
+    bind-address: 127.0.0.1
+  security:
+    internal-auth:
+      # 与 server 一致。
+      secret: local-iot-only-internal-secret-change-for-production
+  iot:
+    message-bus:
+      # 两个进程须连接同一个 Redis。
+      type: redis
+    gateway:
+      # 部署节点编码为空时仅运行 YAML 协议。制品目录与 IoT 服务端约定一致。
+      access-runtime:
+        node-code: ${MLR_IOT_ACCESS_NODE_CODE:}
+        artifact-directory: ${MLR_IOT_PROTOCOL_ARTIFACT_DIRECTORY:/opt/mlr/iot-protocols}
+        refresh-interval: 10s
+        enforce-deployed-ports: ${MLR_IOT_ACCESS_ENFORCE_DEPLOYED_PORTS:false}
+        allowed-tcp-ports: ${MLR_IOT_ACCESS_ALLOWED_TCP_PORTS:}
+      # 协议网关访问 IoT 服务端的地址和超时。
+      rpc:
+        url: http://127.0.0.1:48083
+        connect-timeout: 5s
+        read-timeout: 10s
+      token:
+        secret: local-iot-only-device-secret-change-for-production
+        expiration: 1d
+      # 设备协议按需开启，enabled 控制是否监听对应端口。
+      # 三种通用设备协议沿用旧物联网平台的对外端口。
+      protocols:
+        - id: device-http
+          protocol: http
+          enabled: false
+          port: 30974
+        - id: device-mqtt
+          protocol: mqtt
+          enabled: false
+          port: 30973
+          serialize: json
+          mqtt:
+            max-message-size: 8192
+            connect-timeout-seconds: 60
+        - id: device-tcp
+          protocol: tcp
+          enabled: false
+          port: 30935
+          serialize: json
+          tcp:
+            max-connections: 1000
+            keep-alive-timeout-ms: 30000
+            codec:
+              type: delimiter
+              delimiter: '\n'
+logging:
+  level:
+    root: INFO

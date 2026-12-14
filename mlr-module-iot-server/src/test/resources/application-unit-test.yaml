@@ -1,0 +1,31 @@
+spring:
+  main:
+    lazy-initialization: true
+  datasource:
+    dynamic:
+      enabled: false
+      datasource:
+        master:
+          url: jdbc:h2:mem:testdb;MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value
+          username: sa
+          password:
+          driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:/sql/create_tables.sql
+mybatis-plus:
+  encryptor:
+    password: iot-test-only-16
+  global-config:
+    db-config:
+      id-type: AUTO
+mlr:
+  info:
+    base-package: com.mlr.module.iot
+  tenant:
+    enable: true

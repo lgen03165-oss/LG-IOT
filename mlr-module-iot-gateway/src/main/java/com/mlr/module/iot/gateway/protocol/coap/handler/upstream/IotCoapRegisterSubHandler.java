@@ -1,0 +1,86 @@
+package com.mlr.module.iot.gateway.protocol.coap.handler.upstream;
+
+import com.mlr.module.iot.gateway.constants.ErrorCodeConstants;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.extra.spring.SpringUtil;
+import com.mlr.framework.common.pojo.CommonResult;
+import com.mlr.module.iot.core.biz.IotDeviceCommonApi;
+import com.mlr.module.iot.core.biz.dto.IotSubDeviceRegisterFullReqDTO;
+import com.mlr.module.iot.core.topic.auth.IotSubDeviceRegisterReqDTO;
+import com.mlr.module.iot.core.topic.auth.IotSubDeviceRegisterRespDTO;
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.californium.core.server.resources.CoapExchange;
+
+import java.util.List;
+
+import static com.mlr.framework.common.pojo.CommonResult.success;
+
+/**
+ * IoT 网关 CoAP 协议的【子设备动态注册】处理器
+ * <p>
+ * 用于子设备的动态注册，需要网关认证
+ *
+ * @author 芋道源码
+ * @see <a href="https://help.aliyun.com/zh/iot/user-guide/register-devices">阿里云 - 动态注册子设备</a>
+ */
+@Slf4j
+public class IotCoapRegisterSubHandler extends IotCoapAbstractHandler {
+
+    private final IotDeviceCommonApi deviceApi;
+
+    public IotCoapRegisterSubHandler() {
+        this.deviceApi = SpringUtil.getBean(IotDeviceCommonApi.class);
+    }
+
+    @Override
+    @SuppressWarnings("DuplicatedCode")
+    protected CommonResult<Object> handle0(CoapExchange exchange) {
+        // 1.1 解析通用参数（从 URI 路径获取网关设备信息）
+        List<String> uriPath = exchange.getRequestOptions().getUriPath();
+        String productKey = getProductKey(uriPath);
+        String deviceName = getDeviceName(uriPath);
+        // 1.2 解析子设备列表
+        SubDeviceRegisterRequest request = deserializeRequest(exchange, SubDeviceRegisterRequest.class);
+        Assert.notNull(request, ErrorCodeConstants.IOT_COAP_REGISTER_SUB_HANDLER_HANDLE0_MESSAGE);
+        Assert.notEmpty(request.getParams(), ErrorCodeConstants.IOT_COAP_REGISTER_SUB_HANDLER_HANDLE0_MESSAGE_2);
+
+        // 2. 调用子设备动态注册
+        IotSubDeviceRegisterFullReqDTO reqDTO = new IotSubDeviceRegisterFullReqDTO()
+                .setGatewayProductKey(productKey)
+                .setGatewayDeviceName(deviceName)
+                .setSubDevices(request.getParams());
+        CommonResult<List<IotSubDeviceRegisterRespDTO>> result = deviceApi.registerSubDevices(reqDTO);
+        result.checkError();
+
+        // 3. 返回结果
+        return success(result.getData());
+    }
+
+    @Override
+    protected boolean requiresAuthentication() {
+        return true;
+    }
+
+    @Override
+    protected String getProductKey(List<String> uriPath) {
+        // 路径格式：/auth/register/sub-device/{productKey}/{deviceName}
+        return CollUtil.get(uriPath, 3);
+    }
+
+    @Override
+    protected String getDeviceName(List<String> uriPath) {
+        // 路径格式：/auth/register/sub-device/{productKey}/{deviceName}
+        return CollUtil.get(uriPath, 4);
+    }
+
+    @Data
+    public static class SubDeviceRegisterRequest {
+
+        private List<IotSubDeviceRegisterReqDTO> params;
+
+    }
+
+}

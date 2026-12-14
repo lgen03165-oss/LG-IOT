@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+  com.mlr.module.iot.core.video.WvpVideoEnvironmentPostProcessor

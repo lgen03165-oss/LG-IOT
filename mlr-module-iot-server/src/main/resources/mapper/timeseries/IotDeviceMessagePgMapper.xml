@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    设备消息 PostgreSQL 存储（表 iot_device_message，建表见 sql/postgresql/iot/20260928_init_iot_timeseries.sql）
+    时间列为 timestamptz(3)；Java 侧为毫秒 Long，写入用 epoch + 毫秒区间换算，读出用 EXTRACT(EPOCH) * 1000。
+-->
+<mapper namespace="com.mlr.module.iot.dal.timeseries.postgresql.mapper.IotDeviceMessagePgMapper">
+
+    <sql id="columns">
+        id, device_id, tenant_id, server_id, upstream, reply, identifier, request_id, method,
+        params, data, code, msg,
+        (EXTRACT(EPOCH FROM ts) * 1000)::bigint AS ts,
+        (EXTRACT(EPOCH FROM report_time) * 1000)::bigint AS report_time
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO iot_device_message (
+            id, device_id, tenant_id, server_id, upstream, reply, identifier, request_id, method,
+            params, data, code, msg, ts, report_time
+        ) VALUES (
+            #{id}, #{deviceId}, COALESCE(#{tenantId,jdbcType=BIGINT}::bigint, 0), #{serverId}, #{upstream}, #{reply},
+            #{identifier}, #{requestId}, #{method},
+            #{params,jdbcType=VARCHAR}, #{data,jdbcType=VARCHAR}, #{code}, #{msg},
+            TIMESTAMPTZ 'epoch' + #{ts,jdbcType=BIGINT}::bigint * INTERVAL '1 millisecond',
+            TIMESTAMPTZ 'epoch' + #{reportTime,jdbcType=BIGINT}::bigint * INTERVAL '1 millisecond'
+        )
+        ON CONFLICT (id, ts) DO NOTHING
+    </insert>
+
+    <select id="selectPage" resultType="com.mlr.module.iot.dal.dataobject.device.IotDeviceMessageDO">
+        SELECT <include refid="columns"/>
+        FROM iot_device_message
+        WHERE device_id = #{reqVO.deviceId}
+        <if test="reqVO.method != null and reqVO.method != ''">
+            AND method = #{reqVO.method}
+        </if>
+        <if test="reqVO.upstream != null">
+            AND upstream = #{reqVO.upstream}
+        </if>
+        <if test="reqVO.reply != null">
+            AND reply = #{reqVO.reply}
+        </if>
+        <if test="reqVO.identifier != null and reqVO.identifier != ''">
+            AND identifier = #{reqVO.identifier}
+        </if>
+        ORDER BY iot_device_message.ts DESC, id DESC
+    </select>
+
+    <select id="selectListByRequestIdsAndReply" resultType="com.mlr.module.iot.dal.dataobject.device.IotDeviceMessageDO">
+        SELECT <include refid="columns"/>
+        FROM iot_device_message
+        WHERE device_id = #{deviceId}
+          AND reply = #{reply}
+          AND request_id IN
+        <foreach collection="requestIds" item="requestId" open="(" close=")" separator=",">
+            #{requestId}
+        </foreach>
+        ORDER BY iot_device_message.ts DESC
+    </select>
+
+    <select id="selectCountByCreateTime" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM iot_device_message
+        <where>
+            <if test="createTime != null">
+                AND ts >= TIMESTAMPTZ 'epoch' + #{createTime}::bigint * INTERVAL '1 millisecond'
+            </if>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectCountGroupByHour" resultType="java.util.Map">
+        SELECT
+            date_trunc('hour', ts) AS "time",
+            SUM(CASE WHEN upstream = true THEN 1 ELSE 0 END) AS upstream_count,
+            SUM(CASE WHEN upstream = false THEN 1 ELSE 0 END) AS downstream_count
+        FROM iot_device_message
+        <where>
+            <if test="startTime != null">
+                AND ts >= TIMESTAMPTZ 'epoch' + #{startTime}::bigint * INTERVAL '1 millisecond'
+            </if>
+            <if test="endTime != null">
+                AND ts &lt;= TIMESTAMPTZ 'epoch' + #{endTime}::bigint * INTERVAL '1 millisecond'
+            </if>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+        </where>
+        GROUP BY date_trunc('hour', ts)
+        ORDER BY date_trunc('hour', ts)
+    </select>
+
+</mapper>

@@ -1,0 +1,2 @@
+# 此文件存放真实 SIP/ZLM 明文口令，只在本机或部署环境保存。
+/mlr-module-iot-gateway/src/main/resources/application-sip.yaml

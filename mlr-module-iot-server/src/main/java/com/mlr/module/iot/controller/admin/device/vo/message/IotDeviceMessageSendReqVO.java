@@ -1,0 +1,28 @@
+package com.mlr.module.iot.controller.admin.device.vo.message;
+
+import com.mlr.module.iot.constants.ErrorCodeConstants;
+
+import com.mlr.framework.common.validation.InEnum;
+import com.mlr.module.iot.core.enums.IotDeviceMessageMethodEnum;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Schema(description = "管理后台 - IoT 设备消息发送 Request VO") // 属性上报、事件上报、状态变更等
+@Data
+public class IotDeviceMessageSendReqVO {
+
+    @Schema(description = "请求方法", requiredMode = Schema.RequiredMode.REQUIRED, example = "report")
+    @NotEmpty(message = ErrorCodeConstants.IOT_DEVICE_MESSAGE_SEND_REQ_VO_METHOD_MESSAGE)
+    @InEnum(IotDeviceMessageMethodEnum.class)
+    private String method;
+
+    @Schema(description = "请求参数")
+    private Object params; // 例如说：属性上报的 properties、事件上报的 params
+
+    @Schema(description = "设备编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "177")
+    @NotNull(message = ErrorCodeConstants.IOT_DEVICE_MESSAGE_PAGE_REQ_VO_DEVICE_ID_MESSAGE)
+    private Long deviceId;
+
+}

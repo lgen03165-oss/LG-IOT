@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+
+         xmlns="http://maven.apache.org/POM/4.0.0"
+
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <parent>
+
+        <artifactId>mlr</artifactId>
+
+        <groupId>com.mlr</groupId>
+
+        <version>${revision}</version>
+
+    </parent>
+
+    <dependencyManagement>
+
+        <dependencies>
+
+            <dependency><groupId>org.eclipse.californium</groupId><artifactId>californium-core</artifactId><version>3.14.0</version></dependency>
+
+            <dependency><groupId>com.ghgande</groupId><artifactId>j2mod</artifactId><version>3.3.0</version></dependency>
+
+            <dependency><groupId>com.squareup.okhttp3</groupId><artifactId>mockwebserver</artifactId><version>4.12.0</version><scope>test</scope></dependency>
+
+        </dependencies>
+
+    </dependencyManagement>
+
+    <modules>
+
+        <module>mlr-module-iot-protocol-sdk</module>
+
+        <module>mlr-protocol-w610</module>
+
+        <module>mlr-protocol-yinerda</module>
+
+        <module>mlr-module-iot-api</module>
+
+        <module>mlr-module-iot-core</module>
+
+        <module>mlr-module-iot-server</module>
+
+        <module>mlr-module-iot-gateway</module>
+
+    </modules>
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>mlr-module-iot</artifactId>
+
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+
+    <description>
+
+        物联网模块
+
+    </description>
+
+</project>
